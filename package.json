@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=22.0.0"
   },
   "scripts": {
     "predev": "node scripts/copy-transformers-assets.mjs",
@@ -27,11 +27,11 @@
     "@tanstack/react-query": "^5.100.14",
     "lucide-react": "^1.16.0",
     "mediainfo.js": "^0.3.7",
-    "next": "16.2.11",
-    "nodemailer": "^9.0.3",
+    "next": "16.5.3",
+    "nodemailer": "10.6.11",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "sharp": "0.35.4",
+    "sharp": "0.35.6",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zustand": "^5.0.13"
   },
@@ -44,16 +44,17 @@
     "@types/react-dom": "^19",
     "esbuild": "^0.25.12",
     "eslint": "^9",
-    "eslint-config-next": "16.2.11",
+    "eslint-config-next": "16.5.3",
     "jsdom": "26.1.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "3.2.7"
   },
   "overrides": {
+    "onnxruntime-node": { "tar": "8.2.3" },
     "nanoid": "3.3.18",
     "browserslist": "4.28.8",
     "postcss": "8.5.25",
-    "sharp": "0.35.4"
+    "sharp": "0.35.6"
   }
 }

@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-29.1",
-  "knowledgeHash": "660404beca6ee01f76509bafcaa124179748e7f36d2eb0260ee1ad0fd1e2099d",
+  "version": "2026-12-29.2",
+  "knowledgeHash": "80cadf9da4080dd72fe147fd1fcfde3b9e2cbd30fa98bf7081ee862ae9745192",
   "files": {
     "components/AppShell.tsx": "2695ff1d6f0de2598e83b0cf37130554732bf3b7c8f48c6026fca6c1c4a7efe9",
     "components/HelpAssistant.tsx": "11d1a0eff8938e4d84a98a8523563d771a7334f7c2b77161d0e36fbad72cd859",
@@ -130,7 +130,7 @@
     "utils/supabase/client.ts": "6c0f12f8a9d9936d394b017a61171b2c905ad02a8c590913966c4e93214820c5",
     "utils/supabase/middleware.ts": "233ea3ae72bd70a36f720587e6f4054dcaee4d279b6d691e7aad6f903630c5e9",
     "utils/supabase/server.ts": "6a3ee44a30dbfcd196c67c03808a556a91d11642150c8dd009088d3a16d1031b",
-    "utils/supabase/smtp-mailer.ts": "b8295ef5e1ef4be56f8c4e64b1de40304ce8b16a4d2f6a0f94d6e76275d49fbe",
+    "utils/supabase/smtp-mailer.ts": "7252d3f319c17ded2bcd05713cb73769b6434d4ab4424fcae4e98fd1c3241808",
     "utils/team/access.ts": "7f0c19fa4228411d033571c4c64ac8ec21f96c614066a1a24e41b995b03a2931",
     "store/useAppStore.ts": "d1e53d2188903a13ed356bda7aac35107432906f07fe285340b394c0e072a7bc",
     "types/app-error-event.ts": "68dda3db616022783a4de4520aba73c9bb5de5afca48ab773ab9f986ac200c67",

@@ -18,7 +18,7 @@ interface SmtpSettingsRow {
 export interface SmtpMailer {
   senderName: string
   senderEmail: string
-  transport: nodemailer.Transporter
+  transport: ReturnType<typeof nodemailer.createTransport>
 }
 
 export async function createConfiguredSmtpMailer(admin: AdminClient): Promise<SmtpMailer> {
