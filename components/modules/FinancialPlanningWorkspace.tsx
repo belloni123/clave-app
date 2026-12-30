@@ -34,7 +34,7 @@ function Metric({ label, value, tone = 'normal', note }: { label: string; value:
   return <div className={`rounded-xl border p-4 ${colors}`}><p className="text-[10px] font-bold uppercase tracking-wide text-text3">{label}</p><p className="text-xl font-bold text-text-custom mt-1">{value}</p>{note && <p className="text-[10px] text-text2 mt-1">{note}</p>}</div>
 }
 
-export default function FinancialPlanningWorkspace({ projectId, projectName, initialData, publicPassword, onPublicSave }: { projectId: string; projectName: string; initialData?: PlanningData; publicPassword?: string; onPublicSave?: (data: PlanningData, password: string) => Promise<void> }) {
+export default function FinancialPlanningWorkspace({ projectId, projectName, initialData, canEdit = true, onSave }: { projectId: string; projectName: string; initialData?: PlanningData; canEdit?: boolean; onSave?: (data: PlanningData) => Promise<void> }) {
   const supabase = createClient()
   const { showToast } = useAppStore()
   const [data, setData] = useState<PlanningData>(initialData || defaultPlanningData())
@@ -74,7 +74,7 @@ export default function FinancialPlanningWorkspace({ projectId, projectName, ini
   const save = async () => {
     setSaving(true)
     try {
-      if (onPublicSave) await onPublicSave(data, publicPassword || '')
+      if (onSave) await onSave(data)
       else {
         const { error } = await supabase.from('text_fields').upsert({ project_id: projectId, key: 'native-financial-planning', value: JSON.stringify(data) }, { onConflict: 'project_id,key' })
         if (error) throw error
@@ -83,12 +83,12 @@ export default function FinancialPlanningWorkspace({ projectId, projectName, ini
     } catch (error) { showToast(error instanceof Error ? error.message : 'Erro ao salvar', 'err') } finally { setSaving(false) }
   }
 
-  const publicUrl = typeof window !== 'undefined' ? `${window.location.origin}/planejamento/${projectId}` : ''
+  const projectUrl = typeof window !== 'undefined' ? `${window.location.origin}/planejamento/${projectId}` : ''
   const p = data.mode === 'info' ? data.info : data.commerce
   return <div className="space-y-5">
     <div className="bg-surface border border-border-custom rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
       <div><h3 className="text-base font-bold text-text-custom">Planejamento de mídia — {projectName}</h3><p className="text-xs text-text2 mt-1">Calculadoras, metas e acompanhamento integrados ao projeto.</p></div>
-      <div className="flex gap-2"><button onClick={() => navigator.clipboard.writeText(publicUrl)} className="px-3 py-2 border border-border2 rounded-lg text-xs font-semibold flex items-center gap-2"><Copy className="w-3.5 h-3.5" /> Link público</button><button onClick={save} disabled={saving} className="px-3 py-2 bg-text-custom text-surface rounded-lg text-xs font-bold flex items-center gap-2"><Save className="w-3.5 h-3.5" /> {saving ? 'Salvando...' : 'Salvar'}</button></div>
+      <div className="flex gap-2"><button onClick={() => navigator.clipboard.writeText(projectUrl)} className="px-3 py-2 border border-border2 rounded-lg text-xs font-semibold flex items-center gap-2"><Copy className="w-3.5 h-3.5" /> Copiar link do projeto</button>{canEdit && <button onClick={save} disabled={saving} className="px-3 py-2 bg-text-custom text-surface rounded-lg text-xs font-bold flex items-center gap-2"><Save className="w-3.5 h-3.5" /> {saving ? 'Salvando...' : 'Salvar'}</button>}</div>
     </div>
     <div className="flex flex-wrap gap-2"><button onClick={() => setData((d) => ({ ...d, mode: 'info' }))} className={`px-4 py-2 rounded-lg text-xs font-bold ${data.mode === 'info' ? 'bg-green-custom text-white' : 'bg-surface border border-border2 text-text2'}`}>Infoproduto</button><button onClick={() => setData((d) => ({ ...d, mode: 'commerce' }))} className={`px-4 py-2 rounded-lg text-xs font-bold ${data.mode === 'commerce' ? 'bg-green-custom text-white' : 'bg-surface border border-border2 text-text2'}`}>Negócios locais & E-commerce</button></div>
     <div className="flex gap-1 border-b border-border-custom overflow-x-auto">{([['dashboard','Visão geral'],['inputs','Premissas'],['scenarios','Cenários'],['sensitivity','Sensibilidade'],['actuals','Planejado × realizado']] as const).map(([id,label]) => <button key={id} onClick={() => setView(id)} className={`px-3 py-2 text-xs font-semibold whitespace-nowrap border-b-2 ${view === id ? 'border-text-custom text-text-custom' : 'border-transparent text-text2'}`}>{label}</button>)}</div>

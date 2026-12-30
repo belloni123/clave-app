@@ -1,45 +1,66 @@
-import { timingSafeEqual } from 'node:crypto'
-import { NextRequest, NextResponse } from 'next/server'
-import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { NextResponse } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
 
-const validPassword = (candidate: string) => {
-  const expected = process.env.PUBLIC_PLANNING_PASSWORD || 'agenciab16'
-  const a = Buffer.from(candidate), b = Buffer.from(expected)
-  return a.length === b.length && timingSafeEqual(a, b)
-}
-const admin = () => createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } })
-const load = async (projectId: string) => {
-  const db = admin()
-  const [{ data: project }, { data: row }] = await Promise.all([
-    db.from('projects').select('id,name').eq('id', projectId).is('deleted_at', null).maybeSingle(),
-    db.from('text_fields').select('value').eq('project_id', projectId).eq('key', 'native-financial-planning').maybeSingle(),
-  ])
-  if (!project) return null
-  let planning = null
-  try { planning = row?.value ? JSON.parse(row.value) : null } catch { planning = null }
-  return { projectName: project.name, planning }
-}
-const authorizedMember = async (projectId: string) => {
-  const db = await createClient(); const { data: { user } } = await db.auth.getUser()
-  if (!user) return false
-  const { data } = await db.from('projects').select('id').eq('id', projectId).maybeSingle()
-  return !!data
-}
-const hasAccess = async (request: NextRequest, projectId: string) => (await authorizedMember(projectId)) || validPassword(request.headers.get('x-planning-password') || '')
+type Context = { params: Promise<{ projectId: string }> }
+const planningKey = 'native-financial-planning'
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ projectId: string }> }) {
-  const { projectId } = await params
-  if (!(await hasAccess(request, projectId))) return NextResponse.json({ requiresPassword: true }, { status: 401 })
-  const result = await load(projectId)
-  return result ? NextResponse.json(result) : NextResponse.json({ error: 'Projeto não encontrado' }, { status: 404 })
+async function authorize(projectId: string) {
+  const db = await createClient()
+  const { data: { user }, error } = await db.auth.getUser()
+  if (error || !user) {
+    return NextResponse.json({ error: 'Entre no Clave para abrir o planejamento.' }, { status: 401 })
+  }
+
+  const [project, access, edit] = await Promise.all([
+    db.from('projects').select('name').eq('id', projectId).is('deleted_at', null).maybeSingle(),
+    db.rpc('user_has_project_module_access', {
+      proj_id: projectId, module_key: 'financeiro', usr_id: user.id,
+    }),
+    db.rpc('user_can_edit_project', { proj_id: projectId }),
+  ])
+  if (project.error || !project.data || access.error || access.data !== true) {
+    return NextResponse.json({ error: 'Sem acesso ao Financeiro deste projeto.' }, { status: 403 })
+  }
+  return { db, projectName: project.data.name, canEdit: !edit.error && edit.data === true }
 }
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ projectId: string }> }) {
+
+export async function GET(_request: Request, { params }: Context) {
   const { projectId } = await params
-  if (!(await hasAccess(request, projectId))) return NextResponse.json({ error: 'Senha incorreta' }, { status: 401 })
+  const context = await authorize(projectId)
+  if (context instanceof NextResponse) return context
+  const { db, projectName, canEdit } = context
+  const { data, error } = await db.from('text_fields').select('value')
+    .eq('project_id', projectId).eq('key', planningKey).maybeSingle()
+  if (!error) {
+    try {
+      const planning = data?.value ? JSON.parse(data.value) : null
+      return NextResponse.json({ projectName, planning, canEdit }, {
+        headers: { 'Cache-Control': 'private, no-store' },
+      })
+    } catch {
+      // An unreadable plan must not be replaced with the default values.
+    }
+  }
+  return NextResponse.json({ error: 'Não foi possível ler o planejamento.' }, { status: 500 })
+}
+
+export async function PUT(request: Request, { params }: Context) {
+  const { projectId } = await params
+  const context = await authorize(projectId)
+  if (context instanceof NextResponse) return context
+  if (!context.canEdit) {
+    return NextResponse.json({ error: 'Sem permissão para editar este projeto.' }, { status: 403 })
+  }
+
   const body = await request.json().catch(() => null)
-  if (!body || JSON.stringify(body).length > 100000) return NextResponse.json({ error: 'Dados inválidos' }, { status: 400 })
-  const db = admin()
-  const { error } = await db.from('text_fields').upsert({ project_id: projectId, key: 'native-financial-planning', value: JSON.stringify(body) }, { onConflict: 'project_id,key' })
-  return error ? NextResponse.json({ error: 'Não foi possível salvar' }, { status: 500 }) : NextResponse.json({ ok: true })
+  const value = JSON.stringify(body)
+  if (!body || value.length > 100000 || !['info', 'commerce'].includes(body.mode)
+    || !body.info || !body.commerce || !Array.isArray(body.actuals)) {
+    return NextResponse.json({ error: 'Dados inválidos' }, { status: 400 })
+  }
+  const { error } = await context.db.from('text_fields').upsert(
+    { project_id: projectId, key: planningKey, value }, { onConflict: 'project_id,key' },
+  )
+  return error ? NextResponse.json({ error: 'Não foi possível salvar' }, { status: 500 })
+    : NextResponse.json({ ok: true })
 }
