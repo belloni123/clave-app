@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-29.2",
-  "knowledgeHash": "80cadf9da4080dd72fe147fd1fcfde3b9e2cbd30fa98bf7081ee862ae9745192",
+  "version": "2026-12-29.3",
+  "knowledgeHash": "e50f6be7aa7783cf67ecca0e56476379b793ea1a2eeff7eeac1fd5a232b0ad2f",
   "files": {
     "components/AppShell.tsx": "2695ff1d6f0de2598e83b0cf37130554732bf3b7c8f48c6026fca6c1c4a7efe9",
     "components/HelpAssistant.tsx": "11d1a0eff8938e4d84a98a8523563d771a7334f7c2b77161d0e36fbad72cd859",
@@ -20,7 +20,7 @@
     "components/modules/ComunicacaoModule.tsx": "f984b135280f2f2841ea4954b5c53a7f6df83af9964abbb5717f7595152d0203",
     "components/modules/ConcepcaoModule.tsx": "9ff72e63fe857f3a580e15dae78ff5a0546bbc1c0dc74ac03d24fc56c2e3cf0e",
     "components/modules/DashboardModule.tsx": "54b6b784f057959e0cec7e2ba8f97999ef0244002de325c0ecc8bf1cc80b327b",
-    "components/modules/EquipeModule.tsx": "8ae9db6c803dbab43ad1f4acd345a3041407dc11ca65dfbf6e62ae6a166bab7b",
+    "components/modules/EquipeModule.tsx": "1a31dc6f11b3c50ac65d8c90d15d93f096975f2ed80a418975ebdb1fb22957a6",
     "components/modules/FinanceiroModule.tsx": "f695249b15f89a643ce8f4d44dab0748cb5f0572fd63e4f44f365d7421748451",
     "components/modules/FinancialPlanningWorkspace.tsx": "66a2afc6873607f4b75539dc04dba228299b4dd36668a4efa0ead3f19efdacdf",
     "components/modules/FormulariosModule.tsx": "1170737d7c0f66f0e5bb7a5961c29a49bae33758491939438520d5683368278b",
